@@ -1,0 +1,607 @@
+{
+  "info": {
+    "name": "TASKFLOW API - Gorev ve Proje Yonetim Sistemi",
+    "description": "Node.js ile Backend Programlama Bitirme Projesi.\n\nKullanim:\n1. Sunucuyu baslatin: npm start\n2. Bu koleksiyonu Postman'e import edin.\n3. Once '1 - ZORUNLU: CRUD Islemleri' klasorundeki istekleri SIRAYLA calistirin.\n   'Gorev Ekleme' istegi, olusturulan id'yi otomatik olarak {{taskId}} degiskenine kaydeder;\n   detay, guncelleme ve silme istekleri bu degiskeni kullanir.\n\nDegiskenler:\n- baseUrl : http://localhost:3000\n- taskId  : POST /tasks sonrasi otomatik doldurulur",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - API Durumu",
+      "item": [
+        {
+          "name": "API Calisiyor mu? (GET /)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "API'nin ayakta oldugunu ve kullanilabilir uclarin listesini dondurur."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK donmeli', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1 - ZORUNLU: CRUD Islemleri",
+      "description": "Yonerge Asama 03 - Gorev Yonetim Modulu. Istekleri yukaridan asagiya SIRAYLA calistirin.",
+      "item": [
+        {
+          "name": "1.1 Gorev Ekleme (POST /tasks)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Veritabani semasinin tasarlanmasi\",\n  \"description\": \"Gorev tablosu icin alanlar ve veri tipleri belirlenecek.\",\n  \"priority\": \"high\",\n  \"assignee\": \"musa\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "description": "Yeni bir gorev olusturur. Basarili olursa 201 Created doner.\n\nZorunlu alanlar: title, description, priority, assignee\nOpsiyonel alan : status (gonderilmezse 'pending' atanir)"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created donmeli', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Olusan gorevin id'sini sonraki istekler icin kaydet",
+                  "var json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('taskId', json.data.id);",
+                  "    console.log('taskId kaydedildi: ' + json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "1.2 Gorev Listeleme (GET /tasks)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "description": "Sistemdeki tum gorevleri listeler."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK donmeli', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('data bir dizi olmali', function () {",
+                  "    pm.expect(pm.response.json().data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "1.3 Gorev Detayi (GET /tasks/:id)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            },
+            "description": "Belirli bir gorevi id'si ile getirir. Gorev yoksa 404 doner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK donmeli', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Dogru gorev gelmeli', function () {",
+                  "    pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('taskId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "1.4 Gorev Guncelleme (PUT /tasks/:id)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Veritabani semasi tamamlandi\",\n  \"description\": \"Tum alanlar ve veri tipleri belirlendi, dokumante edildi.\",\n  \"priority\": \"medium\",\n  \"assignee\": \"musa\",\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            },
+            "description": "Mevcut gorevi gunceller. id ve createdAt degismez, updatedAt yenilenir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK donmeli', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('status completed olmali', function () {",
+                  "    pm.expect(pm.response.json().data.status).to.eql('completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "1.5 Gorev Silme (DELETE /tasks/:id)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            },
+            "description": "Gorevi sistemden kaldirir ve silinen kaydi doner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK donmeli', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "1.6 Olmayan Gorev (404 testi)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/boyle-bir-id-yok",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "boyle-bir-id-yok"]
+            },
+            "description": "Var olmayan bir id istendiginde API'nin 404 Not Found dondurdugunu dogrular."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found donmeli', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 - ISTEGE BAGLI: Gelismis API Ozellikleri",
+      "description": "Yonerge Istege Bagli 01 - Filtreleme, arama, sayfalama, siralama.",
+      "item": [
+        {
+          "name": "2.1 Duruma Gore Filtreleme (?status=completed)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?status=completed",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "completed"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Oncelige Gore Filtreleme (?priority=high)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?priority=high",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Gorev Arama (/tasks/search?keyword=backend)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/search?keyword=backend",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "search"],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "backend"
+                }
+              ]
+            },
+            "description": "Anahtar kelimeyi title ve description alanlari icinde arar."
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 Kullanici Bazli Listeleme (/tasks/assignee/musa)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/assignee/musa",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "assignee", "musa"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 Sayfalama (?page=1&limit=2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?page=1&limit=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.6 Siralama (?sort=createdAt)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?sort=createdAt",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "createdAt"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.7 Kombine Kullanim (filtre + sirala + sayfala)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?status=pending&sort=title&page=1&limit=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "sort",
+                  "value": "title"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Parametreler birlikte kullanilabilir. Sira: FILTRELE -> SIRALA -> SAYFALA"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - ISTEGE BAGLI: Validation Middleware",
+      "description": "Yonerge Istege Bagli 02 - Gecersiz veride 400 Bad Request donmelidir.",
+      "item": [
+        {
+          "name": "3.1 Tum Alanlar Eksik (400 bekleniyor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request donmeli', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('4 alan icin hata mesaji olmali', function () {",
+                  "    pm.expect(pm.response.json().errors).to.have.lengthOf(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "3.2 Gecersiz priority (400 bekleniyor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Gecerli bir baslik\",\n  \"description\": \"Gecerli bir aciklama metni.\",\n  \"priority\": \"cok-acil\",\n  \"assignee\": \"musa\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "description": "priority yalnizca low, medium veya high olabilir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request donmeli', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "3.3 Cok Kisa title (400 bekleniyor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"AB\",\n  \"description\": \"Gecerli bir aciklama metni.\",\n  \"priority\": \"low\",\n  \"assignee\": \"musa\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request donmeli', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "3.4 Gecersiz status (400 bekleniyor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Gecerli bir baslik\",\n  \"description\": \"Gecerli bir aciklama metni.\",\n  \"priority\": \"low\",\n  \"assignee\": \"musa\",\n  \"status\": \"bitti\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "description": "status yalnizca pending, in-progress veya completed olabilir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request donmeli', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - ISTEGE BAGLI: Raporlama Servisleri",
+      "description": "Yonerge Istege Bagli 03 - Sayma ve ozetleme uclari.",
+      "item": [
+        {
+          "name": "4.1 Tamamlanan Gorev Sayisi (/reports/completed)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/completed",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "completed"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 Bekleyen Gorev Sayisi (/reports/pending)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "pending"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.3 Genel Sistem Ozeti (/reports/summary)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "summary"]
+            },
+            "description": "Toplam gorev sayisi, duruma/oncelige/calisana gore dagilim ve tamamlanma orani."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

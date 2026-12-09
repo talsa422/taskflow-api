@@ -1,0 +1,52 @@
+[
+  {
+    "id": "a1f3c9d2-1111-4a7b-9c01-000000000001",
+    "title": "Backend altyapısının kurulması",
+    "description": "Node.js projesi oluşturulacak, Express.js kurulacak ve temel routing yapısı hazırlanacak.",
+    "status": "completed",
+    "priority": "high",
+    "assignee": "musa",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-03T16:30:00.000Z"
+  },
+  {
+    "id": "a1f3c9d2-2222-4a7b-9c01-000000000002",
+    "title": "Logger middleware yazılması",
+    "description": "Tüm API isteklerinin method, endpoint ve zaman damgası bilgisi konsola ve log dosyasına kaydedilecek.",
+    "status": "completed",
+    "priority": "medium",
+    "assignee": "elif",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-04T11:45:00.000Z"
+  },
+  {
+    "id": "a1f3c9d2-3333-4a7b-9c01-000000000003",
+    "title": "Görev CRUD uçlarının geliştirilmesi",
+    "description": "Görev ekleme, listeleme, detay, güncelleme ve silme işlemleri REST API mantığına uygun şekilde yazılacak.",
+    "status": "in-progress",
+    "priority": "high",
+    "assignee": "musa",
+    "createdAt": "2026-12-03T08:40:00.000Z",
+    "updatedAt": "2026-12-06T14:20:00.000Z"
+  },
+  {
+    "id": "a1f3c9d2-4444-4a7b-9c01-000000000004",
+    "title": "Postman test koleksiyonunun hazırlanması",
+    "description": "Tüm CRUD uçları Postman üzerinden test edilecek ve ekran görüntüleri alınacak.",
+    "status": "pending",
+    "priority": "medium",
+    "assignee": "ahmet",
+    "createdAt": "2026-12-04T13:05:00.000Z",
+    "updatedAt": "2026-12-04T13:05:00.000Z"
+  },
+  {
+    "id": "a1f3c9d2-5555-4a7b-9c01-000000000005",
+    "title": "Kurulum notunun (README) yazılması",
+    "description": "Projenin nasıl indirileceği, bağımlılıkların nasıl kurulacağı ve sunucunun nasıl çalıştırılacağı adım adım anlatılacak.",
+    "status": "pending",
+    "priority": "low",
+    "assignee": "zeynep",
+    "createdAt": "2026-12-05T15:30:00.000Z",
+    "updatedAt": "2026-12-05T15:30:00.000Z"
+  }
+]

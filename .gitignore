@@ -1,0 +1,12 @@
+# Bagimliliklar
+node_modules/
+
+# Log dosyalari (logs/ klasoru .gitkeep ile repoda kalir)
+logs/*.log
+npm-debug.log*
+
+# Isletim sistemi / editor dosyalari
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
